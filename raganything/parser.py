@@ -617,6 +617,7 @@ class MineruParser(Parser):
             source: Model source
             vlm_url: When the backend is `vlm-sglang-client`, you need to specify the server_url
         """
+        # mineru加快解析
         cmd = [
             "mineru",
             "-p",

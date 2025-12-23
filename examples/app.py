@@ -270,15 +270,19 @@ async def upload_file_with_queries(
 
         logger.info(f"Received file with queries: {file.filename} ({file_size} bytes)")
 
-        # Create and cache RAG instance with file-specific working directory
-        rag = await create_rag_instance(working_dir, parser, file.filename)
-        rag_instances[file.filename] = rag
-        logger.info(f"Created and cached RAG instance for file: {file.filename}")
+        # Create a unique identifier for this upload (using timestamp + filename hash)
+        import hashlib
+        import time
+        timestamp = str(int(time.time()))
+        upload_id = hashlib.md5((file.filename + timestamp).encode()).hexdigest()[:8]
+
+        # Create and cache RAG instance with upload-specific working directory
+        # Don't use global rag_instances cache which causes issues with same filenames
+        rag = await create_rag_instance(working_dir, parser, f"{file.filename}_{upload_id}")
+        logger.info(f"Created RAG instance for upload: {upload_id} ({file.filename})")
 
         # Process document
-        import hashlib
-        file_hash = hashlib.md5(file.filename.encode()).hexdigest()[:8]
-        output_dir = os.path.join(os.path.dirname(__file__), "output", file_hash)
+        output_dir = os.path.join(os.path.dirname(__file__), "output", upload_id)
         os.makedirs(output_dir, exist_ok=True)
 
         # For images, use OCR parse method
